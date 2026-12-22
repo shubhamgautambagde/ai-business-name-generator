@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NameForge AI — AI Business Name Generator Demo</title>
-<meta name="description" content="Static demo of NameForge AI: scored business name ideas, RDAP domain checks, favorites, comparison and export reports. Full app is PHP 8.3+ and MySQL 8.">
+<meta name="description" content="Working browser demo of NameForge AI: generate scored business name ideas from your industry, keywords and style, save favorites, copy names and optionally check a .com via RDAP. Full app is PHP 8.3+ and MySQL 8.">
 <style>
 :root{
   --ink:#251233; --muted:#6f5d7d; --cream:#fff8f1; --paper:#ffffff;
@@ -105,6 +105,27 @@ nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px) saturate(1.4);-w
 .fb3{bottom:-20px;left:8%;animation-delay:2.6s}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 
+/* working demo additions */
+.input:focus,.select:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--coral2)}
+.results-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer;color:var(--muted)}
+.filter-btn[aria-pressed="true"]{background:linear-gradient(120deg,var(--coral),var(--violet));color:#fff;border-color:transparent}
+.demo-status{font-size:.86rem;color:var(--muted);margin:-6px 0 16px}
+.score-rows{display:grid;gap:6px;margin:0 0 12px}
+.score-row{display:grid;grid-template-columns:118px 1fr 30px;gap:10px;align-items:center;font-size:.8rem;color:var(--muted);font-weight:700}
+.score-row strong{color:var(--ink);text-align:right}
+.bar{height:8px;border-radius:999px;background:#f6e9df;overflow:hidden;display:block}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--coral),var(--violet))}
+.domain-note{font-size:.82rem;color:var(--muted);line-height:1.9;margin-bottom:12px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mini-btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;color:var(--ink)}
+.mini-btn:hover{border-color:var(--coral2)}
+.mini-btn:disabled{opacity:.6;cursor:wait}
+.fav-btn{color:#b08cc4}
+.fav-btn[aria-pressed="true"]{color:var(--coral);border-color:var(--coral2);background:#fff3ec}
+.empty-state{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
+.empty-state h3{color:var(--ink);margin-bottom:8px}
+
 /* features */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;transition:transform .25s,box-shadow .25s}
@@ -204,34 +225,34 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
     <h1>Find a business name <span class="grad">worth building on.</span></h1>
     <p class="sub">Enter your industry and keywords, review scored name ideas across eight naming styles, check domains live via RDAP, shortlist favorites, compare them side by side, and export a report for trademark review.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#demo">See the generator</a>
+      <a class="btn btn-primary" href="#demo">Try the working demo</a>
       <a class="btn btn-ghost" href="https://github.com/shubhamgautambagde/ai-business-name-generator">Get the source code</a>
     </div>
     <p class="hero-note">Free plan: 20 generations a day · No account needed to try in the full app</p>
 
     <div class="demo-banner" role="note">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8h.01M12 11v5"/></svg>
-      <p><strong>Honest static demo.</strong> This page is a visual preview only — the generator below shows illustrative names and does not run live checks. The full app is PHP + MySQL and needs your own hosting; it does not run on GitHub Pages.</p>
+      <p><strong>Working browser demo.</strong> The generator below really runs, entirely in your browser: names are built combinationally from your keywords, industry roots and style (no AI provider, no server), favorites are saved in localStorage, and the optional .com check queries RDAP live. The full app is PHP + MySQL and needs your own hosting; it does not run on GitHub Pages.</p>
     </div>
 
     <div class="mock-zone" id="demo">
       <div class="float-badge fb1" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
-        RDAP domain check
+        Optional live RDAP check
       </div>
       <div class="float-badge fb2" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>
-        Shortlist &amp; compare 2–4
+        Favorites saved in your browser
       </div>
       <div class="float-badge fb3" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>
-        CSV + printable report
+        Copy names in one tap
       </div>
 
-      <div class="mock" role="img" aria-label="Illustrative preview of the NameForge AI generator: a brief form beside scored name cards with domain status badges">
+      <div class="mock" aria-label="Working browser demo of the NameForge AI generator">
         <div class="mock-bar" aria-hidden="true">
           <i style="background:#ff6b4a"></i><i style="background:#f5b942"></i><i style="background:#0e9f6e"></i>
-          <span class="mock-url">your-domain.example — generator</span>
+          <span class="mock-url">browser demo — runs on this page, no server</span>
         </div>
         <div class="mock-body">
           <div class="brief">
@@ -239,40 +260,60 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
             <div class="field">
               <label for="industry">Industry</label>
               <select class="select" id="industry">
-                <option>Food &amp; Beverage</option><option>Technology / SaaS</option>
-                <option>Retail / E-commerce</option><option>Health &amp; Wellness</option>
-                <option>Finance</option><option>Real Estate</option><option>Beauty &amp; Salon</option>
-                <option>Fashion</option><option>Creative / Media</option><option>Other</option>
+                <option value="food" selected>Food &amp; Beverage</option>
+                <option value="tech">Technology / SaaS</option>
+                <option value="retail">Retail / E-commerce</option>
+                <option value="health">Health &amp; Wellness</option>
+                <option value="finance">Finance</option>
+                <option value="realestate">Real Estate</option>
+                <option value="beauty">Beauty &amp; Salon</option>
+                <option value="fashion">Fashion</option>
+                <option value="creative">Creative / Media</option>
+                <option value="education">Education</option>
+                <option value="fitness">Fitness</option>
+                <option value="travel">Travel &amp; Hospitality</option>
+                <option value="home">Home Services</option>
+                <option value="consulting">Consulting</option>
+                <option value="other">Other</option>
               </select>
             </div>
             <div class="field">
               <label for="keywords">Keywords (up to 5)</label>
-              <input class="input" id="keywords" value="fresh, urban" autocomplete="off">
+              <input class="input" id="keywords" value="fresh, urban" placeholder="e.g. fresh, urban, spice" autocomplete="off">
             </div>
             <div class="field">
               <label id="style-label">Naming style</label>
               <div class="chips" role="group" aria-labelledby="style-label">
-                <button class="chip" type="button" aria-pressed="true">Modern</button>
-                <button class="chip" type="button" aria-pressed="false">Premium</button>
-                <button class="chip" type="button" aria-pressed="false">Playful</button>
-                <button class="chip" type="button" aria-pressed="false">Minimal</button>
-                <button class="chip" type="button" aria-pressed="false">Bold</button>
-                <button class="chip" type="button" aria-pressed="false">Eco</button>
+                <button class="chip" type="button" data-style="Modern" aria-pressed="true">Modern</button>
+                <button class="chip" type="button" data-style="Premium" aria-pressed="false">Premium</button>
+                <button class="chip" type="button" data-style="Playful" aria-pressed="false">Playful</button>
+                <button class="chip" type="button" data-style="Minimal" aria-pressed="false">Minimal</button>
+                <button class="chip" type="button" data-style="Bold" aria-pressed="false">Bold</button>
+                <button class="chip" type="button" data-style="Eco" aria-pressed="false">Eco</button>
+                <button class="chip" type="button" data-style="Classic" aria-pressed="false">Classic</button>
+                <button class="chip" type="button" data-style="Tech" aria-pressed="false">Tech</button>
               </div>
             </div>
             <button class="btn btn-primary" type="button" id="shuffle">Generate names</button>
-            <p class="hint">In this static demo, Generate cycles illustrative name sets.</p>
+            <p class="hint">Browser demo: 18 names generated on this page from your brief. Regenerate for a fresh set. No AI provider is called.</p>
           </div>
           <div class="results">
             <div class="results-head">
               <h3>Scored suggestions</h3>
-              <span class="source">Source: built-in generator</span>
+              <span class="source">Browser demo · built-in generator (not AI)</span>
             </div>
+            <div class="results-head">
+              <div class="results-toolbar" role="group" aria-label="Filter suggestions">
+                <button class="filter-btn" type="button" data-mode="all" aria-pressed="true">All suggestions</button>
+                <button class="filter-btn" type="button" data-mode="favorites" aria-pressed="false">Favorites<span id="fav-count"></span></button>
+              </div>
+            </div>
+            <p class="demo-status" id="demo-status" aria-live="polite">Generating your first set…</p>
             <div class="name-grid" id="name-grid"></div>
           </div>
         </div>
       </div>
-      <p class="mock-caption">Illustrative preview. Names, scores and domain badges above are examples — in the full app, domain status comes from a live, timestamped RDAP check and is never guessed.</p>
+      <p class="mock-caption">Working browser demo. Scores are computed on this page from length, vowel balance, consonant clusters and keyword fit. Domain suggestions are <strong>not checked</strong> until you tap “Check .com (RDAP)”; even then, confirm at a registrar. No result here is trademark clearance.</p>
     </div>
   </div>
 </header>
@@ -383,7 +424,7 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
     <div class="faq">
       <details class="reveal">
         <summary>Does the generator on this page work live?</summary>
-        <p>No. This is a static preview with illustrative names. The full app needs PHP 8.3+ hosting (MySQL 8 for accounts and persistence; without a database it runs in a clearly labeled session demo mode). It cannot run on GitHub Pages.</p>
+        <p>Yes — the demo above is a real client-side generator: it builds 18 names in your browser from your industry, up to 5 keywords and naming style, scores memorability and pronounceability, saves favorites in localStorage, and can check a .com domain live via RDAP. It calls no AI provider and stores nothing on a server. The full app (accounts, comparison, exports, admin) needs PHP 8.3+ hosting with MySQL 8 and cannot run on GitHub Pages.</p>
       </details>
       <details class="reveal">
         <summary>Is an AI provider required?</summary>
@@ -391,7 +432,7 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
       </details>
       <details class="reveal">
         <summary>Does “likely available” mean I can register the domain?</summary>
-        <p>It means no RDAP record was found for that exact domain. Confirm price and availability at a registrar — premium or reserved names can still be unavailable. No domain result is trademark or legal clearance; get independent trademark review before investing in a name.</p>
+        <p>It means no RDAP record was found for that exact domain. In this browser demo, names start as “Not checked” and only the optional RDAP button queries rdap.org; a failed check honestly shows “Unknown”. Confirm price and availability at a registrar — premium or reserved names can still be unavailable. No domain result is trademark or legal clearance; get independent trademark review before investing in a name.</p>
       </details>
       <details class="reveal">
         <summary>How do payments and password-reset emails work?</summary>
@@ -421,61 +462,398 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
       </nav>
     </div>
     <div class="copy">
-      <span>Static demo page · Full app: PHP 8.3+ / MySQL 8 on your own hosting</span>
+      <span>Working browser demo · Full app: PHP 8.3+ / MySQL 8 on your own hosting</span>
       <span><a href="https://github.com/shubhamgautambagde/ai-business-name-generator" style="color:#fff;font-weight:700">github.com/shubhamgautambagde/ai-business-name-generator</a></span>
     </div>
   </div>
 </footer>
 
 <script>
-(function(){
+(function () {
   "use strict";
-  var sets=[
-    [
-      {n:"Novalume",c:"",t:"Fresh food, bright mornings",s:94,d:"novalume.com",b:"ok",bl:"Likely available*"},
-      {n:"Coral Nest",c:"wm-serif",t:"A warm table in the city",s:91,d:"coralnest.com",b:"unk",bl:"Unknown — retry"},
-      {n:"UrbanFork",c:"wm-round",t:"City flavor, fast and fresh",s:88,d:"urbanfork.com",b:"reg",bl:"Registered"},
-      {n:"Fresha",c:"wm-mono",t:"Simple, green, everyday",s:86,d:"fresha.in",b:"ok",bl:"Likely available*"}
-    ],
-    [
-      {n:"Velvet Orbit",c:"wm-serif",t:"Premium taste, in motion",s:93,d:"velvetorbit.com",b:"ok",bl:"Likely available*"},
-      {n:"MangoPulse",c:"",t:"Playful energy, ripe ideas",s:90,d:"mangopulse.com",b:"unk",bl:"Unknown — retry"},
-      {n:"Loop & Leaf",c:"wm-round",t:"Fresh cycles, honest food",s:87,d:"loopandleaf.com",b:"ok",bl:"Likely available*"},
-      {n:"Aurelia Table",c:"wm-serif",t:"Golden hour dining",s:85,d:"aureliatable.com",b:"reg",bl:"Registered"}
-    ],
-    [
-      {n:"Nexora",c:"wm-mono",t:"Next flavor, now",s:92,d:"nexora.co",b:"ok",bl:"Likely available*"},
-      {n:"BloomKart",c:"wm-round",t:"Fresh picks, delivered daily",s:89,d:"bloomkart.com",b:"unk",bl:"Unknown — retry"},
-      {n:"Summit Spice",c:"",t:"Bold peaks of flavor",s:86,d:"summitspice.com",b:"reg",bl:"Registered"},
-      {n:"PureArc",c:"wm-mono",t:"Minimal menus, maximum taste",s:84,d:"purearc.in",b:"ok",bl:"Likely available*"}
-    ]
-  ];
-  var grid=document.getElementById("name-grid"), idx=0;
-  var heart='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.7z"/></svg>';
-  function render(){
-    grid.innerHTML=sets[idx].map(function(x,i){
-      return '<article class="name-card"><span class="score" title="Memorability / pronounceability score">'+x.s+'</span>'
-        +'<p class="wordmark '+x.c+'">'+x.n+'</p><p class="tagline">'+x.t+'</p>'
-        +'<div class="card-foot"><span class="domain">'+x.d+'</span>'
-        +'<span class="badge badge-'+x.b+'">'+x.bl+'</span>'
-        +'<button class="fav" type="button" aria-pressed="'+(i===0)+'" aria-label="Shortlist '+x.n+' (illustrative)">'+heart+'</button></div></article>';
-    }).join("");
-    grid.querySelectorAll(".fav").forEach(function(b){
-      b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");});
+
+  /* ---------- Pure generation logic (also used by headless tests) ---------- */
+
+  var INDUSTRIES = {
+    food:       { label: "Food & Beverage",    roots: ["Fork","Nest","Table","Bite","Savor","Harvest","Kitchen","Spice","Bloom","Mango","Olive","Ember"], nouns: ["Kitchen","Table","Eats","Pantry","Bistro","Bowl"], tags: ["Fresh flavor, made memorable","A warm table and a clear name","Good taste starts with the name"] },
+    tech:       { label: "Technology / SaaS",  roots: ["Nova","Nex","Pixel","Cloud","Data","Loop","Stack","Byte","Circuit","Vertex","Orbit","Signal"], nouns: ["Labs","Systems","Works","Stack","HQ"], tags: ["Software with a name that sticks","Built for teams that ship","Clear tools, sharper names"] },
+    retail:     { label: "Retail / E-commerce",roots: ["Kart","Shelf","Basket","Market","Store","Goods","Trade","Depot","Bazaar","Merchant"], nouns: ["Kart","Market","Store","Goods","Depot"], tags: ["Shelves full, name remembered","Everyday goods, standout name","A store name worth repeating"] },
+    health:     { label: "Health & Wellness",  roots: ["Vital","Bloom","Calm","Care","Pulse","Balance","Thrive","Serene","Well","Restore"], nouns: ["Care","Wellness","Clinic","Studio","Health"], tags: ["Care you can say with confidence","Calm, clear and trustworthy","Wellness that starts with trust"] },
+    finance:    { label: "Finance",            roots: ["Ledger","Capital","Vault","Summit","Trust","Asset","Yield","Bridge","Harbor","Equity"], nouns: ["Capital","Partners","Finance","Advisors","Group"], tags: ["Trust, stated plainly","Numbers with a steady name","Built for long-term confidence"] },
+    realestate: { label: "Real Estate",        roots: ["Nest","Haven","Keystone","Hearth","Vista","Corner","Address","Dwell","Roof","Plot"], nouns: ["Homes","Properties","Estates","Realty","Spaces"], tags: ["Homes with a name to come back to","Keys, corners and clear addresses","Find your place, remember the name"] },
+    beauty:     { label: "Beauty & Salon",     roots: ["Glow","Velvet","Luxe","Blush","Silk","Aura","Petal","Mirror","Sheen","Opal"], nouns: ["Studio","Salon","Beauty","Atelier","Lounge"], tags: ["Glow first, name second to none","Beauty with a memorable ring","Polished names for polished looks"] },
+    fashion:    { label: "Fashion",            roots: ["Thread","Velvet","Mode","Atelier","Vogue","Loom","Silk","Stitch","Couture","Denim"], nouns: ["Atelier","Studio","Label","House","Collective"], tags: ["Worn well, remembered easily","Style you can say out loud","Threads with a point of view"] },
+    creative:   { label: "Creative / Media",   roots: ["Pixel","Canvas","Frame","Echo","Muse","Studio","Signal","Story","Ink","Lens"], nouns: ["Studio","Media","Works","Collective","Lab"], tags: ["Ideas with a name worth framing","Stories that start with the title","Made to be seen and said"] },
+    education:  { label: "Education",          roots: ["Scholar","Bright","Learn","Mentor","Class","Book","Skill","Curious","Academy","Path"], nouns: ["Academy","Classes","Learning","Institute","School"], tags: ["Learning with a name parents trust","Bright futures, clear names","Skills first, slogans later"] },
+    fitness:    { label: "Fitness",            roots: ["Pulse","Forge","Summit","Stride","Power","Flex","Core","Motion","Endure","Peak"], nouns: ["Fitness","Club","Studio","Gym","Works"], tags: ["Strong name, stronger habit","Built for the daily rep","Motion you can measure"] },
+    travel:     { label: "Travel & Hospitality",roots: ["Voyage","Haven","Route","Wander","Harbor","Trail","Vista","Journey","Compass","Stay"], nouns: ["Travels","Stays","Journeys","Tours","Hospitality"], tags: ["Trips worth naming well","Go further, remember the name","Stays that feel like a story"] },
+    home:       { label: "Home Services",      roots: ["Fix","Nest","Craft","Home","Build","Repair","Handy","Solid","Roof","Tool"], nouns: ["Services","Works","Care","Solutions","Crew"], tags: ["Fixed right, named clearly","Home help you can recommend","Reliable hands, memorable name"] },
+    consulting: { label: "Consulting",         roots: ["Summit","Bridge","North","Clarity","Strategy","Partner","Insight","Compass","Vertex","Advisory"], nouns: ["Consulting","Partners","Advisory","Group","Strategy"], tags: ["Advice with a name that holds weight","Clarity for hard decisions","Partners in the plain sense"] },
+    other:      { label: "Other",              roots: ["Nova","Forge","Bloom","Summit","Loop","Harbor","Pixel","Atlas","Ember","Vertex"], nouns: ["Works","Studio","Group","Collective","Labs"], tags: ["A name that can grow with you","Clear, short and easy to repeat","Built to be remembered"] }
+  };
+
+  var STYLES = {
+    Modern:  { prefix: ["Nova","Neo","Aero","Velo","Luma","Ora"], suffix: ["ly","ora","ia","io","ex","iq"], adj: ["Bright","Clear","Swift","Open"], endings: ["Hub","Works","Lab","Studio"] },
+    Premium: { prefix: ["Aure","Velvet","Maison","Elite","Regal","Luxe"], suffix: ["elle","ara","ine","ova","ette"], adj: ["Golden","Velvet","Grand","Regal"], endings: ["Atelier","House","Collective","Studio"] },
+    Playful: { prefix: ["Pop","Bounce","Sunny","Mango","Puddle","Wiggle"], suffix: ["pop","loop","zo","bee","mo"], adj: ["Sunny","Happy","Bouncy","Merry"], endings: ["Club","Kart","Box","Crew"] },
+    Minimal: { prefix: ["Arc","Mono","Pure","Line","Form","Nord"], suffix: ["a","o","en","is"], adj: ["Pure","Calm","Simple","Nord"], endings: ["Studio","Works","Co","Lab"] },
+    Bold:    { prefix: ["Titan","Apex","Forge","Iron","Blaze","Summit"], suffix: ["forge","peak","core","max"], adj: ["Bold","Prime","Summit","Iron"], endings: ["Forge","Works","Group","Labs"] },
+    Eco:     { prefix: ["Terra","Verde","Leaf","Bloom","Root","Sol"], suffix: ["leaf","terra","verde","bloom"], adj: ["Green","Wild","Pure","Earthy"], endings: ["Collective","Works","Studio","Farm"] },
+    Classic: { prefix: ["Heritage","Sterling","Crown","Atlas","Meridian","Union"], suffix: ["ton","field","bridge","wood"], adj: ["Heritage","Sterling","Classic","Noble"], endings: ["Company","Partners","House","Group"] },
+    Tech:    { prefix: ["Nex","Quant","Cyber","Hyper","Synth","Vector"], suffix: ["iq","ix","os","byte","sync","base"], adj: ["Smart","Digital","Hyper","Next"], endings: ["Labs","Systems","Stack","Works"] }
+  };
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function cap(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w; }
+  function parseKeywords(raw) {
+    var seen = {}, out = [];
+    String(raw || "").split(/[\s,;]+/).forEach(function (w) {
+      var clean = w.replace(/[^a-zA-Z]/g, "").toLowerCase();
+      if (clean.length >= 2 && clean.length <= 18 && !seen[clean]) { seen[clean] = 1; out.push(clean); }
+    });
+    return out.slice(0, 5);
+  }
+  function stem(w) {
+    var s = w.replace(/(ing|edly|ed|ers|er|ly|ness)$/, "");
+    return s.length >= 3 ? s : w;
+  }
+  function blendHead(w) {
+    var s = stem(w), cut = Math.max(3, Math.ceil(s.length / 2));
+    while (cut < s.length && "aeiou".indexOf(s.charAt(cut - 1)) === -1) cut++;
+    return cap(s.slice(0, Math.min(cut, s.length)));
+  }
+  function syllables(word) {
+    var m = word.toLowerCase().replace(/[^a-z]/g, "").match(/[aeiouy]+/g);
+    return m ? m.length : 1;
+  }
+  function scoreName(name, keywords) {
+    var compact = name.replace(/[^a-zA-Z]/g, "");
+    var lower = compact.toLowerCase();
+    var vowels = (lower.match(/[aeiou]/g) || []).length;
+    var ratio = compact.length ? vowels / compact.length : 0;
+    var clusters = lower.match(/[^aeiou]{3,}/g) || [];
+    var syl = syllables(compact);
+
+    var pron = 90;
+    pron -= Math.abs(ratio - 0.42) * 55;
+    clusters.forEach(function (c) { pron -= c.length >= 4 ? 13 : 7; });
+    if (compact.length > 12) pron -= (compact.length - 12) * 2;
+    if (compact.length < 4) pron -= 8;
+    if (/(.)\1\1/.test(lower)) pron -= 10;
+    if (syl >= 2 && syl <= 3) pron += 4;
+    if (syl >= 5) pron -= 6;
+
+    var memo = 72;
+    if (compact.length >= 5 && compact.length <= 9) memo += 12;
+    else if (compact.length >= 4 && compact.length <= 11) memo += 6;
+    else memo -= 6;
+    var distinct = {};
+    lower.split("").forEach(function (ch) { distinct[ch] = 1; });
+    memo += Math.round((Object.keys(distinct).length / Math.max(compact.length, 1)) * 8);
+    if (name.indexOf(" ") > -1) memo += 3;
+    (keywords || []).forEach(function (k) { if (lower.indexOf(stem(k)) > -1) memo += 5; });
+    if (/(ly|ora|ia|io|hub|labs|works|forge|bloom)$/.test(lower)) memo += 3;
+    if (clusters.length) memo -= clusters.length * 3;
+
+    function clamp(v) { return Math.max(45, Math.min(98, Math.round(v))); }
+    var m = clamp(memo), p = clamp(pron);
+    return { memorability: m, pronounceability: p, overall: Math.round((m + p) / 2) };
+  }
+  function slugify(name) {
+    return name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "").slice(0, 40);
+  }
+
+  function generateNames(opts) {
+    opts = opts || {};
+    var industry = INDUSTRIES[opts.industry] ? opts.industry : "other";
+    var style = STYLES[opts.style] ? opts.style : "Modern";
+    var keywords = parseKeywords(Array.isArray(opts.keywords) ? opts.keywords.join(",") : (opts.keywords || ""));
+    var count = Math.max(12, Math.min(24, opts.count || 18));
+    var seed = (typeof opts.seed === "number" ? opts.seed : hashStr(industry + style + keywords.join(","))) >>> 0;
+    var rng = mulberry32(seed);
+    var ind = INDUSTRIES[industry], sty = STYLES[style];
+    var kws = keywords.length ? keywords : ind.roots.slice(0, 3).map(function (r) { return r.toLowerCase(); });
+    function pick(arr) { return arr[Math.floor(rng() * arr.length)]; }
+    function kw() { return pick(kws); }
+    function root() { return pick(ind.roots); }
+
+    var patterns = [
+      function () { return cap(stem(kw())) + root(); },
+      function () { return root() + cap(stem(kw())); },
+      function () { return pick(sty.prefix) + cap(stem(kw())); },
+      function () { return cap(stem(kw())) + pick(sty.suffix); },
+      function () { return blendHead(kw()) + root().toLowerCase(); },
+      function () { return blendHead(root().toLowerCase()) + cap(stem(kw())); },
+      function () { return pick(sty.adj) + " " + root(); },
+      function () { return cap(stem(kw())) + " " + pick(ind.nouns); },
+      function () { return root() + " " + pick(sty.endings); },
+      function () { return cap(stem(kw())) + pick(sty.endings); },
+      function () { var a = kw(), b = kw(); return a === b ? cap(stem(a)) + root() : cap(stem(a)) + cap(stem(b)); },
+      function () { return pick(sty.prefix) + root().toLowerCase(); },
+      function () { return root() + pick(sty.suffix); },
+      function () { return pick(sty.adj) + " " + cap(stem(kw())); }
+    ];
+
+    var seen = {}, pool = [], attempts = 0;
+    while (pool.length < 140 && attempts < 900) {
+      attempts++;
+      var name = pick(patterns)().replace(/\s+/g, " ").trim();
+      var key = name.toLowerCase();
+      var compactLen = name.replace(/[^a-zA-Z]/g, "").length;
+      if (seen[key] || compactLen < 4 || compactLen > 20) continue;
+      if (/(.)\1\1/i.test(name)) continue;
+      seen[key] = 1;
+      var scores = scoreName(name, keywords);
+      var tag = ind.tags[hashStr(name) % ind.tags.length];
+      if (keywords.length && hashStr(name + "k") % 3 === 0) {
+        tag = cap(keywords[hashStr(name) % keywords.length]) + " ideas for " + ind.label.toLowerCase();
+      }
+      pool.push({
+        name: name, tagline: tag, industry: industry, industryLabel: ind.label,
+        style: style, scores: scores, slug: slugify(name),
+        pickScore: scores.overall + rng() * 7
+      });
+    }
+    pool.sort(function (a, b) { return b.pickScore - a.pickScore; });
+    var chosen = pool.slice(0, count);
+    chosen.sort(function (a, b) { return b.scores.overall - a.scores.overall; });
+    chosen.forEach(function (c) { delete c.pickScore; });
+    return chosen;
+  }
+
+  var api = { generateNames: generateNames, scoreName: scoreName, parseKeywords: parseKeywords, slugify: slugify, INDUSTRIES: INDUSTRIES, STYLES: STYLES };
+  var rootObj = typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this);
+  rootObj.NameForgeDemo = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  /* ---------- Browser UI ---------- */
+  if (typeof document === "undefined" || !document.getElementById("name-grid")) return;
+
+  var FAV_KEY = "nameforge-demo-favorites-v1";
+  var BRIEF_KEY = "nameforge-demo-brief-v1";
+  var grid = document.getElementById("name-grid");
+  var statusEl = document.getElementById("demo-status");
+  var industryEl = document.getElementById("industry");
+  var keywordsEl = document.getElementById("keywords");
+  var style = "Modern";
+  var mode = "all";
+  var current = [];
+  var seedCounter = 0;
+  var favorites = loadFavorites();
+
+  function loadFavorites() {
+    try {
+      var raw = window.localStorage.getItem(FAV_KEY);
+      var parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function saveFavorites() {
+    try { window.localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch (e) { /* storage unavailable: favorites stay in memory */ }
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  render();
-  document.getElementById("shuffle").addEventListener("click",function(){idx=(idx+1)%sets.length;render();});
-  document.querySelectorAll(".chip").forEach(function(ch){
-    ch.addEventListener("click",function(){
-      document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed","false");});
-      ch.setAttribute("aria-pressed","true"); idx=(idx+1)%sets.length; render();
+  function wordmarkClass(s) {
+    if (s === "Premium" || s === "Classic") return "wm-serif";
+    if (s === "Tech" || s === "Minimal") return "wm-mono";
+    if (s === "Playful" || s === "Bold") return "wm-round";
+    return "";
+  }
+  var heart = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.7z"/></svg>';
+
+  function cardHtml(item) {
+    var fav = !!favorites[item.name.toLowerCase()];
+    var slug = item.slug || slugify(item.name);
+    return '<article class="name-card">'
+      + '<span class="score" title="Overall score: average of memorability and pronounceability">' + item.scores.overall + '</span>'
+      + '<p class="wordmark ' + wordmarkClass(item.style) + '">' + esc(item.name) + '</p>'
+      + '<p class="tagline">' + esc(item.tagline) + '</p>'
+      + '<div class="score-rows">'
+      +   '<div class="score-row"><span>Memorability</span><span class="bar" aria-hidden="true"><i style="width:' + item.scores.memorability + '%"></i></span><strong>' + item.scores.memorability + '</strong></div>'
+      +   '<div class="score-row"><span>Pronounceability</span><span class="bar" aria-hidden="true"><i style="width:' + item.scores.pronounceability + '%"></i></span><strong>' + item.scores.pronounceability + '</strong></div>'
+      + '</div>'
+      + '<p class="domain-note"><span class="domain">' + esc(slug) + '.com</span> <span class="domain">' + esc(slug) + '.in</span><br>'
+      + '<span class="rdap-state">Not checked. Check availability at your registrar.</span></p>'
+      + '<div class="card-actions">'
+      +   '<button class="mini-btn" type="button" data-act="copy" data-name="' + esc(item.name) + '">Copy name</button>'
+      +   '<button class="mini-btn fav-btn" type="button" data-act="fav" data-name="' + esc(item.name) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Remove " : "Save ") + esc(item.name) + ' as favorite">' + heart + (fav ? "Saved" : "Save") + '</button>'
+      +   '<button class="mini-btn" type="button" data-act="rdap" data-slug="' + esc(slug) + '">Check .com (RDAP)</button>'
+      + '</div></article>';
+  }
+
+  function favItems() {
+    return Object.keys(favorites).map(function (k) { return favorites[k]; })
+      .sort(function (a, b) { return b.scores.overall - a.scores.overall; });
+  }
+  function render() {
+    var items = mode === "favorites" ? favItems() : current;
+    var favCount = Object.keys(favorites).length;
+    document.getElementById("fav-count").textContent = favCount ? " (" + favCount + ")" : "";
+    if (!items.length) {
+      grid.innerHTML = '<div class="empty-state"><h3>No favorites yet</h3><p>Tap Save on any name and it will be kept here in your browser (localStorage), even after you regenerate.</p></div>';
+    } else {
+      grid.innerHTML = items.map(cardHtml).join("");
+    }
+    if (mode === "favorites") {
+      statusEl.textContent = favCount
+        ? favCount + " favorite" + (favCount === 1 ? "" : "s") + " saved in this browser."
+        : "No favorites saved yet.";
+    }
+  }
+
+  function generate() {
+    var keywords = parseKeywords(keywordsEl.value);
+    seedCounter++;
+    var seed = (hashStr(industryEl.value + "|" + style + "|" + keywords.join(",")) ^ Math.imul(seedCounter, 2654435761) ^ (Date.now() & 0xffff)) >>> 0;
+    current = generateNames({ industry: industryEl.value, style: style, keywords: keywords, count: 18, seed: seed });
+    mode = "all";
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === "all" ? "true" : "false");
+    });
+    try {
+      window.localStorage.setItem(BRIEF_KEY, JSON.stringify({ industry: industryEl.value, keywords: keywordsEl.value, style: style }));
+    } catch (e) { /* ignore */ }
+    statusEl.textContent = current.length + " suggestions · " + style + " style · "
+      + INDUSTRIES[industryEl.value].label
+      + (keywords.length ? " · keywords: " + keywords.join(", ") : " · no keywords, using industry roots")
+      + ". Generated in your browser; regenerate for a fresh set.";
+    render();
+  }
+
+  function copyName(name, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Copied";
+      window.setTimeout(function () { btn.textContent = old; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(name).then(done, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = name; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Copy failed"; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function rdapCheck(slug, btn) {
+    var card = btn.closest(".name-card");
+    var state = card ? card.querySelector(".rdap-state") : null;
+    var domain = slug + ".com";
+    if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug)) {
+      if (state) state.textContent = "Unknown — this name does not form a valid domain label. Check at your registrar.";
+      return;
+    }
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = "Checking RDAP…";
+    if (state) state.textContent = "Checking " + domain + " via rdap.org…";
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = controller ? window.setTimeout(function () { controller.abort(); }, 9000) : null;
+    fetch("https://rdap.org/domain/" + encodeURIComponent(domain), {
+      headers: { "Accept": "application/rdap+json" },
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      if (timer) window.clearTimeout(timer);
+      if (res.status === 404) {
+        state.textContent = "No RDAP record found for " + domain + " — likely available, confirm price and availability at a registrar.";
+      } else if (res.status === 200) {
+        state.textContent = "Registered: an RDAP record exists for " + domain + ". Try the .in suggestion or another name.";
+      } else {
+        state.textContent = "Unknown — RDAP returned status " + res.status + " for " + domain + ". Check availability at your registrar.";
+      }
+    }).catch(function () {
+      if (timer) window.clearTimeout(timer);
+      state.textContent = "Unknown — the RDAP check could not be completed. Check availability at your registrar.";
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = old;
+    });
+  }
+
+  grid.addEventListener("click", function (ev) {
+    var btn = ev.target.closest ? ev.target.closest("button[data-act]") : null;
+    if (!btn) return;
+    var act = btn.getAttribute("data-act");
+    if (act === "copy") copyName(btn.getAttribute("data-name"), btn);
+    else if (act === "rdap") rdapCheck(btn.getAttribute("data-slug"), btn);
+    else if (act === "fav") {
+      var name = btn.getAttribute("data-name");
+      var key = name.toLowerCase();
+      if (favorites[key]) delete favorites[key];
+      else {
+        var pool = current.concat(favItems());
+        for (var i = 0; i < pool.length; i++) {
+          if (pool[i].name.toLowerCase() === key) { favorites[key] = pool[i]; break; }
+        }
+      }
+      saveFavorites();
+      render();
+    }
+  });
+
+  document.querySelectorAll(".chip[data-style]").forEach(function (ch) {
+    ch.addEventListener("click", function () {
+      document.querySelectorAll(".chip[data-style]").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+      ch.setAttribute("aria-pressed", "true");
+      style = ch.getAttribute("data-style");
+      generate();
     });
   });
-  var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
-    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});
-  },{threshold:.12}):null;
-  document.querySelectorAll(".reveal").forEach(function(el){ if(io){io.observe(el);}else{el.classList.add("in");} });
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      mode = b.getAttribute("data-mode");
+      document.querySelectorAll("[data-mode]").forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      if (mode === "all") {
+        statusEl.textContent = current.length + " suggestions · " + style + " style · " + INDUSTRIES[industryEl.value].label + ".";
+      }
+      render();
+    });
+  });
+  document.getElementById("shuffle").addEventListener("click", generate);
+  keywordsEl.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); generate(); } });
+  industryEl.addEventListener("change", generate);
+
+  /* Restore last brief, then generate a real first set. */
+  try {
+    var brief = JSON.parse(window.localStorage.getItem(BRIEF_KEY) || "null");
+    if (brief) {
+      if (INDUSTRIES[brief.industry]) industryEl.value = brief.industry;
+      if (typeof brief.keywords === "string" && brief.keywords) keywordsEl.value = brief.keywords;
+      if (STYLES[brief.style]) {
+        style = brief.style;
+        document.querySelectorAll(".chip[data-style]").forEach(function (c) {
+          c.setAttribute("aria-pressed", c.getAttribute("data-style") === style ? "true" : "false");
+        });
+      }
+    }
+  } catch (e) { /* first visit */ }
+  generate();
+
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 }) : null;
+  document.querySelectorAll(".reveal").forEach(function (el) { if (io) io.observe(el); else el.classList.add("in"); });
 })();
 </script>
 </body>
