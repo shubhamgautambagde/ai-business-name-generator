@@ -1,0 +1,6 @@
+# If you cannot set document root to public/, this forwards into it.
+# Prefer setting the real document root to public/ and deleting this file.
+RewriteEngine On
+RewriteRule ^$ public/ [L]
+RewriteRule ^((?!public/).*)$ public/$1 [L]
+Options -Indexes

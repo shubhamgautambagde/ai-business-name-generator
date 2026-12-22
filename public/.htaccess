@@ -1,0 +1,7 @@
+RewriteEngine On
+# Pretty routes -> front controller (query-string routes also work without this)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z]+)/?$ index.php?r=$1 [QSA,L]
+Options -Indexes
+php_flag display_errors Off

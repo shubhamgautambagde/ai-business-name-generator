@@ -1,0 +1,6 @@
+config/config.php
+.env
+storage/private/*
+storage/logs/*
+!storage/private/.gitkeep
+!storage/logs/.gitkeep
