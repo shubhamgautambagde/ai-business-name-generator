@@ -126,6 +126,28 @@ nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px) saturate(1.4);-w
 .empty-state{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
 .empty-state h3{color:var(--ink);margin-bottom:8px}
 
+/* shortlist tools + plan summary */
+.tools-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin-top:44px;align-items:start}
+.tool-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.tool-card h3{font-size:1.14rem;margin-bottom:8px}
+.tool-card p{color:var(--muted);font-size:.95rem}
+.compare-pick{display:grid;gap:8px;margin:16px 0}
+.compare-pick label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;background:#fff}
+.compare-pick input{width:18px;height:18px;accent-color:var(--violet)}
+.compare-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9rem}
+.compare-table th,.compare-table td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.compare-table th{background:var(--cream)}
+.tool-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.tool-status{font-size:.88rem;color:var(--muted);margin-top:12px;min-height:1.4em}
+.feature-note{margin-top:22px;background:linear-gradient(120deg,rgba(255,107,74,.10),rgba(124,58,237,.10));border:1.5px dashed rgba(124,58,237,.45);border-radius:16px;padding:18px 22px;font-size:.95rem}
+.card-action{margin-top:16px}
+.sort-select{border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-size:.86rem;font-weight:800;background:#fff;color:var(--ink);cursor:pointer}
+.plan-summary{max-width:760px;margin:28px auto 0;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:var(--shadow-sm)}
+.plan-summary h3{margin-bottom:8px}
+.plan-summary p{color:var(--muted);font-size:.95rem}
+.plan-summary .tool-actions{margin-top:14px}
+@media(max-width:860px){.tools-grid{grid-template-columns:1fr}.compare-table{display:block;overflow-x:auto}}
+
 /* features */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;transition:transform .25s,box-shadow .25s}
@@ -210,6 +232,8 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
   <div class="wrap nav-in">
     <a class="brand" href="#top"><span class="mark" aria-hidden="true">N</span>NameForge&nbsp;AI</a>
     <div class="nav-links">
+      <a href="#demo">Generator</a>
+      <a href="#tools">Demo tools</a>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
@@ -306,6 +330,13 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
               <div class="results-toolbar" role="group" aria-label="Filter suggestions">
                 <button class="filter-btn" type="button" data-mode="all" aria-pressed="true">All suggestions</button>
                 <button class="filter-btn" type="button" data-mode="favorites" aria-pressed="false">Favorites<span id="fav-count"></span></button>
+                <label class="sort-label" for="sort-select" style="font-size:.86rem;font-weight:800;color:var(--muted)">Sort</label>
+                <select class="sort-select" id="sort-select">
+                  <option value="overall">Highest overall score</option>
+                  <option value="memorability">Memorability</option>
+                  <option value="pronounceability">Pronounceability</option>
+                  <option value="az">Name A–Z</option>
+                </select>
               </div>
             </div>
             <p class="demo-status" id="demo-status" aria-live="polite">Generating your first set…</p>
@@ -319,6 +350,47 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
 </header>
 
 <main>
+
+<section id="tools" style="padding-top:0">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Demo tools</span>
+      <h2>Compare and export your shortlist</h2>
+      <p class="lede">These tools work in this browser demo too. Save favorites above, then compare 2 to 4 finalists and download a CSV or printable report — no account, nothing leaves your device.</p>
+    </div>
+    <div class="tools-grid">
+      <article class="tool-card reveal">
+        <h3>Compare favorites</h3>
+        <p>Tick 2 to 4 saved names and compare score, style, tagline and domain suggestions side by side.</p>
+        <div class="compare-pick" id="compare-pick"></div>
+        <div class="tool-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="compare-btn">Compare selected</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="compare-clear">Clear comparison</button>
+        </div>
+        <div id="compare-result" aria-live="polite"></div>
+      </article>
+      <article class="tool-card reveal">
+        <h3>Export your shortlist</h3>
+        <p>Downloads are generated on this page from your favorites. If you have no favorites yet, the current 18 suggestions are exported instead and the status line says so.</p>
+        <div class="tool-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="export-csv">Download CSV</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="export-report">Download printable report</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="copy-shortlist">Copy shortlist</button>
+        </div>
+        <p class="tool-status" id="export-status" aria-live="polite"></p>
+        <h3 style="margin-top:22px">Accounts, limits and payments</h3>
+        <p>The browser demo needs no account and takes no payment. The buttons below explain honestly what the full app adds and what the owner must configure.</p>
+        <div class="tool-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-explain="accounts">How accounts and limits work</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-explain="security">Security in the full app</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-explain="payments">Payments and email</button>
+        </div>
+      </article>
+    </div>
+    <div class="feature-note" id="feature-note" role="note" hidden></div>
+  </div>
+</section>
+
 <section id="features">
   <div class="wrap">
     <div class="center reveal">
@@ -331,31 +403,37 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
         <div class="icon i1"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div>
         <h3>Brief-driven suggestions</h3>
         <p>15 industries, up to 5 keywords, 8 naming styles (Modern to Eco), tone and length preference. The built-in engine scores memorability and pronounceability; an optional owner-configured AI endpoint is tried first, with the source labeled and honest fallback on any failure.</p>
+        <button class="btn btn-ghost btn-sm card-action" type="button" data-feature="generator">Try the generator</button>
       </article>
       <article class="card reveal">
         <div class="icon i2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></div>
         <h3>Live RDAP domain checks</h3>
         <p>Checks run against fixed registry hosts for allow-listed extensions, with timestamped results. If a registry fails, the result says “unknown” — never a guessed “available”. A clear result reads “likely available, confirm at a registrar”.</p>
+        <button class="btn btn-ghost btn-sm card-action" type="button" data-feature="rdap">Try an RDAP check</button>
       </article>
       <article class="card reveal">
         <div class="icon i3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.7z"/></svg></div>
         <h3>Favorites &amp; comparison</h3>
         <p>Shortlist the names that feel right, keep them per owner across visits, and compare 2 to 4 finalists side by side — score, style, tagline and last domain status in one table.</p>
+        <button class="btn btn-ghost btn-sm card-action" type="button" data-feature="compare">Open comparison tool</button>
       </article>
       <article class="card reveal">
         <div class="icon i4"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15h6M9 18h4"/></svg></div>
         <h3>Exportable report</h3>
         <p>Download your shortlist as CSV or a printable HTML report — with the legal disclaimer included, ready to hand to whoever does your independent trademark review.</p>
+        <button class="btn btn-ghost btn-sm card-action" type="button" data-feature="export">Open export tools</button>
       </article>
       <article class="card reveal">
         <div class="icon i5"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
         <h3>Accounts, limits &amp; admin</h3>
         <p>Register, log in, dashboard with real counts, and a server-enforced per-day generation limit (free/premium, admin-editable). Admin area covers site settings and an audit log.</p>
+        <button class="btn btn-ghost btn-sm card-action" type="button" data-feature="accounts">How accounts work</button>
       </article>
       <article class="card reveal">
         <div class="icon i6"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
         <h3>Security built in</h3>
         <p>PDO prepared statements, owner-scoped queries, CSRF tokens, hashed passwords, hardened session cookies, CSP/security headers and SSRF-safe RDAP. With no database configured it runs in a clearly labeled session demo mode instead of faking persistence.</p>
+        <button class="btn btn-ghost btn-sm card-action" type="button" data-feature="security">Security details</button>
       </article>
     </div>
   </div>
@@ -395,7 +473,7 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
           <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Domain RDAP checks</li>
           <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>CSV export</li>
         </ul>
-        <a class="btn btn-ghost" href="https://github.com/shubhamgautambagde/ai-business-name-generator">Start with the source</a>
+        <button class="btn btn-ghost" type="button" data-plan="Free" aria-pressed="false">Select Free plan</button>
       </article>
       <article class="plan hot reveal">
         <span class="hot-tag">Most headroom</span>
@@ -408,9 +486,10 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
           <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Priority styles</li>
           <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Email support</li>
         </ul>
-        <a class="btn" href="#faq">Read the honest limits</a>
+        <button class="btn" type="button" data-plan="Premium" aria-pressed="false">Select Premium plan</button>
       </article>
     </div>
+    <div class="plan-summary" id="plan-summary" aria-live="polite" hidden></div>
     <p class="price-note">No payment gateway is bundled. In the full app, Premium shows an honest “payment not enabled” state until the owner integrates a hosted checkout with verified webhooks — no fake transactions anywhere.</p>
   </div>
 </section>
@@ -455,6 +534,8 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
         <p>AI Business Name Generator — scored name ideas, RDAP domain checks, shortlists, comparison and export reports. Suggestions are ideas only, never trademark or legal clearance.</p>
       </div>
       <nav class="foot-links" aria-label="Footer">
+        <a href="#demo">Generator</a>
+        <a href="#tools">Demo tools</a>
         <a href="#features">Features</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
@@ -650,6 +731,7 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
   var keywordsEl = document.getElementById("keywords");
   var style = "Modern";
   var mode = "all";
+  var sortMode = "overall";
   var current = [];
   var seedCounter = 0;
   var favorites = loadFavorites();
@@ -702,7 +784,11 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
       .sort(function (a, b) { return b.scores.overall - a.scores.overall; });
   }
   function render() {
-    var items = mode === "favorites" ? favItems() : current;
+    var items = (mode === "favorites" ? favItems() : current).slice();
+    items.sort(function (a, b) {
+      if (sortMode === "az") return a.name.localeCompare(b.name);
+      return b.scores[sortMode] - a.scores[sortMode];
+    });
     var favCount = Object.keys(favorites).length;
     document.getElementById("fav-count").textContent = favCount ? " (" + favCount + ")" : "";
     if (!items.length) {
@@ -710,6 +796,7 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
     } else {
       grid.innerHTML = items.map(cardHtml).join("");
     }
+    if (typeof renderTools === "function") renderTools();
     if (mode === "favorites") {
       statusEl.textContent = favCount
         ? favCount + " favorite" + (favCount === 1 ? "" : "s") + " saved in this browser."
@@ -736,11 +823,16 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
     render();
   }
 
-  function copyName(name, btn) {
+  function copyName(name, btn, onResult) {
     function done() {
       var old = btn.textContent;
       btn.textContent = "Copied";
       window.setTimeout(function () { btn.textContent = old; }, 1600);
+      if (onResult) onResult(true);
+    }
+    function failed() {
+      btn.textContent = "Copy failed — select and copy manually";
+      if (onResult) onResult(false);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(name).then(done, function () { fallback(); });
@@ -749,7 +841,7 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
       var ta = document.createElement("textarea");
       ta.value = name; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Copy failed"; }
+      try { if (document.execCommand("copy")) done(); else failed(); } catch (e) { failed(); }
       document.body.removeChild(ta);
     }
   }
@@ -833,6 +925,175 @@ footer p{font-size:.92rem;max-width:520px;margin-top:12px}
   document.getElementById("shuffle").addEventListener("click", generate);
   keywordsEl.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); generate(); } });
   industryEl.addEventListener("change", generate);
+
+
+  /* ---------- Shortlist tools: compare, export, explanations, plans ---------- */
+  var compareSelected = {};
+  var EXPLAIN = {
+    accounts: "<strong>Accounts and limits (full app).</strong> This browser demo has no accounts: favorites and your last brief live only in this browser's localStorage. The full PHP app adds registration/login, a dashboard, and a server-enforced per-day generation limit (Free 20/day, Premium 200/day, admin-editable), plus an admin area for settings and an audit log. Those need PHP + MySQL hosting, so they cannot run on this static page — nothing here pretends otherwise.",
+    security: "<strong>Security (full app).</strong> The PHP app uses PDO prepared statements, owner-scoped queries, CSRF tokens, hashed passwords, hardened session cookies, CSP/security headers and SSRF-safe RDAP against fixed registry hosts. This demo stores only favorites, your brief and your selected plan in localStorage; the only network call it can make is the optional RDAP check you trigger.",
+    payments: "<strong>Payments and email (honest limits).</strong> No payment gateway is bundled and this page takes no payment. In the full app, Premium stays in an honest “payment not enabled” state until the owner integrates a hosted checkout with verified webhooks. Password-reset email works only when the owner enables mail; otherwise the app says so instead of pretending to send."
+  };
+  function showExplain(key) {
+    var note = document.getElementById("feature-note");
+    if (!note || !EXPLAIN[key]) return;
+    note.innerHTML = EXPLAIN[key];
+    note.hidden = false;
+    note.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function renderTools() {
+    var pick = document.getElementById("compare-pick");
+    if (!pick) return;
+    var favs = favItems();
+    if (!favs.length) {
+      pick.innerHTML = '<p class="tool-status">No favorites yet. Save names in the generator above, then come back to compare them.</p>';
+      return;
+    }
+    pick.innerHTML = favs.map(function (f) {
+      var key = f.name.toLowerCase();
+      return '<label><input type="checkbox" data-compare="' + esc(f.name) + '"' + (compareSelected[key] ? " checked" : "") + '> '
+        + esc(f.name) + ' <span style="color:var(--muted);font-weight:600">· overall ' + f.scores.overall + ' · ' + esc(f.style) + '</span></label>';
+    }).join("");
+    pick.querySelectorAll("input[data-compare]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var k = cb.getAttribute("data-compare").toLowerCase();
+        if (cb.checked) compareSelected[k] = true; else delete compareSelected[k];
+      });
+    });
+  }
+  function compareSelectedItems() {
+    return favItems().filter(function (f) { return compareSelected[f.name.toLowerCase()]; });
+  }
+  function runCompare() {
+    var box = document.getElementById("compare-result");
+    var items = compareSelectedItems();
+    if (items.length < 2 || items.length > 4) {
+      box.innerHTML = '<p class="tool-status">Select 2 to 4 favorites to compare. Currently selected: ' + items.length + '.</p>';
+      return;
+    }
+    function row(label, fn) {
+      return "<tr><th>" + label + "</th>" + items.map(function (i) { return "<td>" + fn(i) + "</td>"; }).join("") + "</tr>";
+    }
+    box.innerHTML = '<table class="compare-table"><tr><th></th>'
+      + items.map(function (i) { return "<th>" + esc(i.name) + "</th>"; }).join("") + "</tr>"
+      + row("Overall score", function (i) { return i.scores.overall; })
+      + row("Memorability", function (i) { return i.scores.memorability; })
+      + row("Pronounceability", function (i) { return i.scores.pronounceability; })
+      + row("Style", function (i) { return esc(i.style); })
+      + row("Industry", function (i) { return esc(i.industryLabel || i.industry); })
+      + row("Tagline", function (i) { return esc(i.tagline); })
+      + row("Domain suggestions", function (i) { return esc(i.slug) + ".com<br>" + esc(i.slug) + ".in<br><span style=\"color:var(--muted)\">Not checked — confirm at a registrar.</span>"; })
+      + "</table>";
+  }
+  function exportItems() {
+    var favs = favItems();
+    return favs.length ? { items: favs, source: "favorites" } : { items: current, source: "current suggestions (no favorites saved yet)" };
+  }
+  function download(filename, text, type) {
+    var blob = new Blob([text], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  function csvCell(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
+  function exportCsv() {
+    var ex = exportItems();
+    var lines = [["Name","Tagline","Industry","Style","Overall","Memorability","Pronounceability","Domain suggestions","Domain status"].join(",")];
+    ex.items.forEach(function (i) {
+      lines.push([i.name, i.tagline, i.industryLabel || i.industry, i.style, i.scores.overall, i.scores.memorability, i.scores.pronounceability, i.slug + ".com; " + i.slug + ".in", "Not checked - confirm at a registrar"].map(csvCell).join(","));
+    });
+    download("nameforge-shortlist.csv", lines.join("\n"), "text/csv;charset=utf-8");
+    document.getElementById("export-status").textContent = "CSV downloaded: " + ex.items.length + " names from your " + ex.source + ".";
+  }
+  function exportReport() {
+    var ex = exportItems();
+    var rows = ex.items.map(function (i) {
+      return "<tr><td><strong>" + esc(i.name) + "</strong><br>" + esc(i.tagline) + "</td><td>" + esc(i.industryLabel || i.industry) + "</td><td>" + esc(i.style)
+        + "</td><td>" + i.scores.overall + " (M " + i.scores.memorability + " / P " + i.scores.pronounceability + ")</td><td>"
+        + esc(i.slug) + ".com, " + esc(i.slug) + ".in<br>Not checked — confirm at a registrar.</td></tr>";
+    }).join("");
+    var html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>NameForge AI shortlist report</title>"
+      + "<style>body{font-family:Arial,sans-serif;color:#251233;max-width:900px;margin:40px auto;padding:0 20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:10px;text-align:left;vertical-align:top}th{background:#fff3ec}</style></head><body>"
+      + "<h1>NameForge AI — shortlist report</h1><p>Generated in the browser demo from your " + ex.source + " on " + new Date().toLocaleString() + ".</p>"
+      + "<table><tr><th>Name</th><th>Industry</th><th>Style</th><th>Scores</th><th>Domain suggestions</th></tr>" + rows + "</table>"
+      + "<p><strong>Disclaimer:</strong> Suggestions are ideas only. Domain suggestions were not checked for availability; confirm at a registrar. Nothing here is trademark or legal clearance — get independent trademark review before investing in a name.</p>"
+      + "<\/body><\/html>";
+    download("nameforge-shortlist-report.html", html, "text/html;charset=utf-8");
+    document.getElementById("export-status").textContent = "Printable report downloaded: " + ex.items.length + " names from your " + ex.source + ". Open it and print or save as PDF.";
+  }
+  function copyShortlist(btn) {
+    var ex = exportItems();
+    var text = ex.items.map(function (i) { return i.name + " (" + i.scores.overall + ") — " + i.slug + ".com / " + i.slug + ".in"; }).join("\n");
+    document.getElementById("export-status").textContent = "Copying shortlist of " + ex.items.length + " names…";
+    copyName(text, btn, function (ok) {
+      document.getElementById("export-status").textContent = ok
+        ? "Shortlist copied: " + ex.items.length + " names from your " + ex.source + "."
+        : "Copy failed in this browser. Use Download CSV instead, or copy names from the cards.";
+    });
+  }
+  function selectPlan(plan) {
+    document.querySelectorAll("[data-plan]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-plan") === plan ? "true" : "false");
+    });
+    try { window.localStorage.setItem("nameforge-demo-plan", plan); } catch (e) { /* ignore */ }
+    var box = document.getElementById("plan-summary");
+    if (plan === "Free") {
+      box.innerHTML = "<h3>Free plan selected — ₹0 / forever</h3>"
+        + "<p>20 generations per day, favorites and shortlist, domain RDAP checks and CSV export in the full app. In this browser demo the generator, favorites, comparison and export already work with no account. To run the full app, get the source and install it on PHP 8.3+ / MySQL 8 hosting.</p>"
+        + '<div class="tool-actions"><a class="btn btn-primary btn-sm" href="#demo">Use the browser demo</a>'
+        + '<a class="btn btn-ghost btn-sm" href="https://github.com/shubhamgautambagde/ai-business-name-generator">Get the source on GitHub</a></div>';
+    } else {
+      box.innerHTML = "<h3>Premium plan selected — ₹999 / month</h3>"
+        + "<p>200 generations per day, premium naming report, priority styles and email support in the full app. <strong>Checkout is not configured in this demo and no payment is taken here.</strong> The owner must integrate a hosted checkout with verified webhooks before Premium can be sold; until then the full app shows an honest “payment not enabled” state.</p>"
+        + '<div class="tool-actions"><a class="btn btn-primary btn-sm" href="#demo">Try the demo first</a>'
+        + '<button class="btn btn-ghost btn-sm" type="button" data-explain="payments">How payments work</button></div>';
+      var payBtn = box.querySelector("[data-explain]");
+      if (payBtn) payBtn.addEventListener("click", function () { showExplain("payments"); });
+    }
+    box.hidden = false;
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  document.getElementById("compare-btn").addEventListener("click", runCompare);
+  document.getElementById("compare-clear").addEventListener("click", function () {
+    compareSelected = {};
+    document.getElementById("compare-result").innerHTML = "";
+    renderTools();
+  });
+  document.getElementById("export-csv").addEventListener("click", exportCsv);
+  document.getElementById("export-report").addEventListener("click", exportReport);
+  document.getElementById("copy-shortlist").addEventListener("click", function () { copyShortlist(this); });
+  document.querySelectorAll("[data-explain]").forEach(function (b) {
+    b.addEventListener("click", function () { showExplain(b.getAttribute("data-explain")); });
+  });
+  document.querySelectorAll("[data-plan]").forEach(function (b) {
+    b.addEventListener("click", function () { selectPlan(b.getAttribute("data-plan")); });
+  });
+  document.querySelectorAll("[data-feature]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var act = b.getAttribute("data-feature");
+      if (act === "generator") {
+        document.getElementById("demo").scrollIntoView({ behavior: "smooth" });
+        window.setTimeout(function () { keywordsEl.focus(); }, 500);
+      } else if (act === "rdap") {
+        document.getElementById("demo").scrollIntoView({ behavior: "smooth" });
+        statusEl.textContent = "Tap “Check .com (RDAP)” on any name card for a live rdap.org check. Unchecked names honestly say “Not checked”.";
+        var first = grid.querySelector('button[data-act="rdap"]');
+        if (first) window.setTimeout(function () { first.focus(); }, 500);
+      } else if (act === "compare" || act === "export") {
+        document.getElementById("tools").scrollIntoView({ behavior: "smooth" });
+      } else {
+        showExplain(act);
+      }
+    });
+  });
+  document.getElementById("sort-select").addEventListener("change", function () {
+    sortMode = this.value;
+    render();
+    statusEl.textContent = "Sorted by " + this.options[this.selectedIndex].text.toLowerCase() + ". " + current.length + " suggestions · " + style + " style.";
+  });
 
   /* Restore last brief, then generate a real first set. */
   try {
